@@ -4,14 +4,13 @@
 // then a sweep of cathodic-protection current passes through and the metal heals back to clean steel.
 // Loops continuously. Editorial, monochrome with red accent — matches the page's visual system.
 
-function CorrosionAnimation({ height = 480 }) {
-  const { useEffect, useRef, useState } = React;
+function CorrosionAnimation({ height = 480, active = true }) {
+  const { useEffect, useRef } = React;
   const canvasRef = useRef(null);
-  const [phase, setPhase] = useState(0); // 0 corroding, 1 protecting
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !active) return;
     const ctx = canvas.getContext('2d');
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let W, H;
@@ -22,8 +21,9 @@ function CorrosionAnimation({ height = 480 }) {
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
+    let loop = null;
     resize();
-    const ro = new ResizeObserver(resize); ro.observe(canvas);
+    const ro = new ResizeObserver(() => { resize(); if (loop) loop.redraw(); }); ro.observe(canvas);
 
     // Generate static noise patches (corrosion spots) — deterministic seeded
     const rand = (s) => { let x = Math.sin(s * 9301 + 49297) * 233280; return x - Math.floor(x); };
@@ -47,7 +47,6 @@ function CorrosionAnimation({ height = 480 }) {
       size: 1 + rand(i + 2400) * 2.5,
     }));
 
-    let raf;
     const start = performance.now();
     const CYCLE = 9000; // ms total cycle
     const CORRODE_END = 5500;
@@ -252,15 +251,16 @@ function CorrosionAnimation({ height = 480 }) {
       ctx.arc(dotX, dotY - 3, 3, 0, Math.PI * 2);
       ctx.fill();
 
-      raf = requestAnimationFrame(draw);
     };
-    raf = requestAnimationFrame(draw);
+    // Corre solo cuando la escena está activa y en pantalla.
+    // Con "reducir movimiento": un cuadro fijo con la tubería ya protegida.
+    loop = visibleLoop(canvas, draw, { still: start + 8200 });
 
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
-  }, []);
+    return () => { loop.stop(); ro.disconnect(); };
+  }, [active]);
 
   return (
-    <canvas ref={canvasRef} style={{
+    <canvas ref={canvasRef} aria-hidden="true" style={{
       display:'block', width:'100%', height: height, background:'#0d1015',
     }}/>
   );

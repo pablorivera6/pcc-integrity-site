@@ -2,19 +2,45 @@
 const { useState, useEffect, useRef } = React;
 
 // ---------- Shared primitives ----------
-function Container({ children, style, wide }) {
+function Container({ children, style, wide, className = '' }) {
   return (
-    <div className="pcc-container" style={{
+    <div className={('pcc-container ' + className).trim()} style={{
       maxWidth: wide ? 1440 : 1280, margin: '0 auto',
-      padding: '0 32px',
+      paddingLeft: 32, paddingRight: 32,
       ...style
     }}>{children}</div>
   );
 }
 
+// onClick para enlaces internos (<a href="#seccion">): navega sin recargar, pero deja que
+// Ctrl/Cmd+clic abra en pestaña nueva. `before` se ejecuta antes de navegar.
+function navClick(onNav, id, before) {
+  return (e) => {
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) return;
+    if (e) e.preventDefault();
+    if (before) before();
+    onNav(id);
+  };
+}
+
+// Ícono SVG renderizado por React (datos en src/icons.js, generados desde Lucide).
+// Al ser un componente normal, cambia de ícono/color cuando cambia el estado.
+function Icon({ name, size = 16, strokeWidth = 2, style, className = '', title }) {
+  const node = (window.PCC_ICONS || {})[name];
+  if (!node) return null;
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round"
+      className={('pcc-icon ' + className).trim()} style={style}
+      aria-hidden={title ? undefined : true} role={title ? 'img' : undefined} aria-label={title}>
+      {node.map(([tag, attrs], i) => React.createElement(tag, { key: i, ...attrs }))}
+    </svg>
+  );
+}
+
 function Eyebrow({ children, color, dark, style }) {
   return (
-    <div style={{
+    <div className="pcc-eyebrow" style={{
       fontFamily: 'var(--font-body)',
       fontSize: 11.5, fontWeight: 700,
       letterSpacing: '0.16em',
@@ -24,54 +50,25 @@ function Eyebrow({ children, color, dark, style }) {
       display: 'inline-flex', alignItems: 'center', gap: 10,
       ...style,
     }}>
-      <span style={{ width: 18, height: 1, background: 'currentColor', opacity: 0.5 }}/>
+      <span className="pcc-eyebrow-line" style={{ width: 18, height: 1, background: 'currentColor', opacity: 0.5 }}/>
       {children}
     </div>
   );
 }
 
-function Button({ variant = 'primary', size = 'md', children, onClick, icon, iconLeft, style, full }) {
-  const base = {
-    fontFamily: 'var(--font-body)',
-    fontWeight: 600,
-    fontSize: size === 'sm' ? 12.5 : 13.5,
-    padding: size === 'sm' ? '8px 16px' : '13px 22px',
-    borderRadius: 2,
-    border: '1px solid transparent',
-    cursor: 'pointer',
-    letterSpacing: '0.02em',
-    transition: 'background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), transform 150ms var(--ease)',
-    display: full ? 'flex' : 'inline-flex', justifyContent: 'center', alignItems: 'center', gap: 10,
-    width: full ? '100%' : undefined,
-  };
-  const variants = {
-    primary:   { background: 'var(--accent)', color: '#fff' },
-    secondary: { background: 'transparent', color: 'var(--fg-1)', borderColor: 'var(--pcc-ink)' },
-    ghost:     { background: 'transparent', color: 'var(--fg-1)' },
-    onDark:    { background: '#fff', color: 'var(--fg-1)' },
-    outlineDark:{ background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,0.4)' },
-    outlineRed:{ background: 'transparent', color: 'var(--accent)', borderColor: 'var(--accent)' },
-  };
-  return (
-    <button
-      onClick={onClick}
-      style={{ ...base, ...variants[variant], ...style }}
-      onMouseEnter={e => {
-        if (variant === 'primary') e.currentTarget.style.background = 'var(--accent-deep)';
-        if (variant === 'secondary') { e.currentTarget.style.background = 'var(--pcc-ink)'; e.currentTarget.style.color = '#fff'; }
-        if (variant === 'ghost') e.currentTarget.style.background = 'var(--bg-2)';
-        if (variant === 'outlineRed') { e.currentTarget.style.background = 'var(--accent)'; e.currentTarget.style.color = '#fff'; }
-        if (variant === 'outlineDark') { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = 'var(--pcc-ink)'; e.currentTarget.style.borderColor = '#fff'; }
-      }}
-      onMouseLeave={e => {
-        Object.assign(e.currentTarget.style, base, variants[variant], style || {});
-      }}
-    >
-      {iconLeft && <i data-lucide={iconLeft} width="16" height="16"></i>}
-      {children}
-      {icon && <i data-lucide={icon} width="16" height="16"></i>}
-    </button>
-  );
+// Botón. Los estados hover / active / focus viven en CSS (.pcc-btn--*), no en JS:
+// así no quedan "pegados" en pantallas táctiles y respetan el teclado.
+function Button({ variant = 'primary', size = 'md', children, onClick, href, icon, iconLeft, style, full, type, disabled, ariaLabel }) {
+  const cls = `pcc-btn pcc-btn--${variant}${size === 'sm' ? ' pcc-btn--sm' : ''}${full ? ' pcc-btn--full' : ''}`;
+  const inner = <>
+    {iconLeft && <Icon name={iconLeft} size={16}/>}
+    <span>{children}</span>
+    {icon && <Icon name={icon} size={16} className="pcc-btn-arrow"/>}
+  </>;
+  if (href) {
+    return <a href={href} onClick={onClick} className={cls} style={style} aria-label={ariaLabel}>{inner}</a>;
+  }
+  return <button type={type || (onClick ? 'button' : undefined)} onClick={onClick} disabled={disabled} className={cls} style={style} aria-label={ariaLabel}>{inner}</button>;
 }
 
 function Tag({ children, dark }) {
@@ -88,9 +85,11 @@ function Tag({ children, dark }) {
 
 function LogoMark({ size = 32, variant = 'red' }) {
   const src = variant === 'white'
-    ? 'assets/logo-pcc-inverted.png?v=2'
-    : 'assets/logo-pcc-mark.png?v=2';
-  return <img src={src} alt="PCC Integrity" style={{ height: size, width: 'auto', display: 'block' }}/>;
+    ? 'assets/logo-pcc-inverted.webp'
+    : 'assets/logo-pcc-mark-sm.webp';
+  // Proporciones reales de cada archivo → reserva el ancho y evita saltos al cargar.
+  const ratio = variant === 'white' ? 1800 / 1633 : 1706 / 2347;
+  return <img src={src} alt="PCC Integrity" width={Math.round(size * ratio)} height={size} style={{ height: size, width: 'auto', display: 'block' }}/>;
 }
 
 // ---------- Stock-like placeholder image — industrial B/W feel ----------
@@ -408,4 +407,4 @@ function IndustrialImage({ kind, height, style, label, dim = 0.55 }) {
   );
 }
 
-Object.assign(window, { Container, Eyebrow, Button, Tag, LogoMark, IndustrialImage });
+Object.assign(window, { Container, Icon, navClick, Eyebrow, Button, Tag, LogoMark, IndustrialImage });

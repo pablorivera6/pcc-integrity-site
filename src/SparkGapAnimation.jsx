@@ -25,8 +25,9 @@ function SparkGapAnimation({ accent = '#d50032' }) {
       canvas.height = Math.max(1, H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
+    let loop = null;
     resize();
-    const ro = new ResizeObserver(resize); ro.observe(canvas);
+    const ro = new ResizeObserver(() => { resize(); if (loop) loop.redraw(); }); ro.observe(canvas);
 
     // ── Recursive midpoint-displacement bolt generator
     const makeBolt = (x1, y1, x2, y2, displace, detail) => {
@@ -74,12 +75,11 @@ function SparkGapAnimation({ accent = '#d50032' }) {
       }
     };
 
-    let raf;
     let nextStrike = performance.now() + 600;
     let last = performance.now();
 
     const draw = (t) => {
-      const dt = Math.min(40, t - last); last = t;
+      const dt = Math.max(0, Math.min(40, t - last)); last = t;
       ctx.clearRect(0, 0, W, H);
 
       const cx = W * 0.5, gapY = H * 0.5;
@@ -156,11 +156,11 @@ function SparkGapAnimation({ accent = '#d50032' }) {
       });
       ctx.globalCompositeOperation = 'source-over';
 
-      raf = requestAnimationFrame(draw);
     };
-    raf = requestAnimationFrame(draw);
+    // Solo anima mientras la diapositiva está en pantalla
+    loop = visibleLoop(canvas, draw);
 
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+    return () => { loop.stop(); ro.disconnect(); };
   }, [accent]);
 
   return (

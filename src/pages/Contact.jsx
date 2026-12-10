@@ -30,17 +30,20 @@ function ContactPage({ lang }) {
     }
   };
 
-  const inp = {
-    width:'100%', padding:'14px 16px', fontSize: 14,
-    border:'1px solid var(--border)', borderRadius: 0, background:'#fff',
-    fontFamily:'var(--font-body)', color:'var(--fg-1)',
-    outline:'none', transition:'border-color 150ms var(--ease)',
-  };
-  const lab = { fontFamily:'var(--font-mono)', fontSize: 11, color:'var(--fg-4)', letterSpacing:'0.1em', textTransform:'uppercase', marginBottom: 8, display:'block', fontWeight: 600 };
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  // Campo con su etiqueta enlazada (clic en la etiqueta enfoca el campo; la leen los lectores de pantalla)
+  const field = (k, label, props = {}) => (
+    <div>
+      <label className="pcc-label" htmlFor={'cf-' + k}>{label}{props.required && <span aria-hidden="true" style={{ color:'var(--accent)' }}> *</span>}</label>
+      {props.multiline
+        ? <textarea id={'cf-' + k} name={k} className="pcc-input" style={{ minHeight: 160, resize:'vertical' }} value={form[k]} onChange={set(k)} required={props.required} maxLength={5000}/>
+        : <input id={'cf-' + k} name={k} type={props.type || 'text'} autoComplete={props.autoComplete} className="pcc-input" value={form[k]} onChange={set(k)} required={props.required} maxLength={200}/>}
+    </div>
+  );
 
   return <>
     <section style={{ background:'#fff', borderBottom:'1px solid var(--border)' }}>
-      <Container wide style={{ padding:'120px 32px 80px' }}>
+      <Container wide className="pcc-page-header-wrap" style={{ paddingTop: 120, paddingBottom: 80 }}>
         <div className="pcc-page-header" style={{ display:'grid', gridTemplateColumns:'1fr 1.6fr', gap: 80, alignItems:'start' }}>
           <Reveal kind="right">
             <Eyebrow>{C.eyebrow}</Eyebrow>
@@ -56,41 +59,36 @@ function ContactPage({ lang }) {
 
     {/* form + info */}
     <section style={{ background:'#fff' }}>
-      <div style={{ display:'grid', gridTemplateColumns:'1.2fr 1fr' }}>
+      <div className="pcc-contact-grid" style={{ display:'grid', gridTemplateColumns:'1.2fr 1fr' }}>
         <Reveal as="div" kind="right" style={{ padding:'80px 64px', borderRight:'1px solid var(--border)' }}>
           {sent ? (
-            <div className="pcc-page-fade" style={{ padding:'80px 0', textAlign:'center' }}>
-              <i data-lucide="check-circle-2" width="48" height="48" style={{ color:'var(--accent)' }}></i>
+            <div className="pcc-page-fade" role="status" style={{ padding:'80px 0', textAlign:'center' }}>
+              <Icon name="check-circle-2" size={48} style={{ color:'var(--accent)' }}/>
               <h3 style={{ fontFamily:'var(--font-display)', fontSize: 28, marginTop: 24 }}>{F.sent}</h3>
             </div>
-          ) : (            <form onSubmit={submit}>
+          ) : (
+            <form onSubmit={submit}>
               {/* honeypot anti-spam — oculto para personas, los bots lo rellenan */}
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
                 value={form.website} onChange={e => setForm({...form, website:e.target.value})}
                 style={{ position:'absolute', left:'-9999px', width:1, height:1, opacity:0 }}/>
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap: 24, marginBottom: 24 }}>
-                <div><label style={lab}>{F.first}</label><input style={inp} value={form.first} onChange={e => setForm({...form, first:e.target.value})} required/></div>
-                <div><label style={lab}>{F.last}</label><input style={inp} value={form.last} onChange={e => setForm({...form, last:e.target.value})} required/></div>
+              <div className="pcc-form-row" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap: 24, marginBottom: 24 }}>
+                {field('first', F.first, { required: true, autoComplete: 'given-name' })}
+                {field('last', F.last, { required: true, autoComplete: 'family-name' })}
               </div>
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap: 24, marginBottom: 24 }}>
-                <div><label style={lab}>{F.email}</label><input type="email" style={inp} value={form.email} onChange={e => setForm({...form, email:e.target.value})} required/></div>
-                <div><label style={lab}>{F.company}</label><input style={inp} value={form.company} onChange={e => setForm({...form, company:e.target.value})}/></div>
+              <div className="pcc-form-row" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap: 24, marginBottom: 24 }}>
+                {field('email', F.email, { required: true, type: 'email', autoComplete: 'email' })}
+                {field('company', F.company, { autoComplete: 'organization' })}
               </div>
-              <div style={{ marginBottom: 24 }}>
-                <label style={lab}>{F.subject}</label>
-                <input style={inp} value={form.subject} onChange={e => setForm({...form, subject:e.target.value})}/>
-              </div>
-              <div style={{ marginBottom: 32 }}>
-                <label style={lab}>{F.message}</label>
-                <textarea style={{ ...inp, minHeight: 160, resize:'vertical' }} value={form.message} onChange={e => setForm({...form, message:e.target.value})} required/>
-              </div>
+              <div style={{ marginBottom: 24 }}>{field('subject', F.subject)}</div>
+              <div style={{ marginBottom: 32 }}>{field('message', F.message, { required: true, multiline: true })}</div>
               {failed && (
                 <div role="alert" style={{ display:'flex', alignItems:'flex-start', gap: 10, background:'var(--accent-soft)', border:'1px solid var(--accent)', padding:'14px 16px', marginBottom: 20, fontSize: 13.5, lineHeight: 1.5, color:'var(--accent-deep)' }}>
-                  <i data-lucide="alert-triangle" width="16" height="16" style={{ flexShrink: 0, marginTop: 2 }}></i>
+                  <Icon name="alert-triangle" size={16} style={{ flexShrink: 0, marginTop: 2 }}/>
                   <span>{F.error}</span>
                 </div>
               )}
-              <Button variant="primary" icon="arrow-right" style={sending ? { opacity: 0.6, pointerEvents:'none' } : undefined}>
+              <Button variant="primary" type="submit" icon="arrow-right" disabled={sending}>
                 {sending ? F.sending : F.send}
               </Button>
             </form>

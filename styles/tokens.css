@@ -4,7 +4,8 @@
    Link this file in every artifact.
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Las fuentes (Inter + JetBrains Mono) se cargan con <link> en index.html:
+   un @import aquí encadena descargas y retrasa el primer pintado. */
 
 :root {
   /* ---------- Colors ---------- */
@@ -84,6 +85,8 @@
 
   /* ---------- Motion ---------- */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);   /* expo-out: entradas decididas */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-fast:  150ms;
   --dur-med:   240ms;
   --dur-slow:  400ms;
@@ -145,8 +148,14 @@ code, pre, .mono {
 .body-sm     { font-size: var(--body-sm-size); line-height: var(--body-sm-lh); color: var(--fg-3); }
 .caption     { font-size: 12px; line-height: 1.4; color: var(--fg-4); letter-spacing: 0.02em; }
 
-/* Focus ring — accessibility default */
+/* Focus ring — visible sobre fondos claros y oscuros */
 :focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--accent), transparent 60%);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Texto solo para lectores de pantalla */
+.pcc-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }

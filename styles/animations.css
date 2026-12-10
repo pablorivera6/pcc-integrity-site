@@ -1,356 +1,556 @@
 /* ==========================================================================
-   PCC Integrity — Animations
-   Subtle, professional, performance-friendly motion language.
+   PCC Integrity — Componentes interactivos y movimiento
+   1) Estructura y estados (siempre activos)
+   2) Movimiento (solo si el usuario no pidió "reducir movimiento")
+   3) Alternativas para movimiento reducido
    ========================================================================== */
 
+/* ==========================================================================
+   1) ESTRUCTURA Y ESTADOS
+   ========================================================================== */
+
+.pcc-icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+/* ---------- Botones ---------- */
+.pcc-btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.2;
+  padding: 13px 22px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+  text-decoration: none;
+  position: relative;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease),
+              border-color 180ms var(--ease), transform 180ms var(--ease);
+}
+.pcc-btn:hover { text-decoration: none; }
+.pcc-btn:active { transform: scale(0.98); }
+.pcc-btn[disabled] { opacity: 0.6; pointer-events: none; }
+.pcc-btn--sm   { font-size: 12.5px; padding: 8px 16px; }
+.pcc-btn--full { display: flex; width: 100%; }
+.pcc-btn-arrow { transition: transform 260ms var(--ease-out); }
+
+.pcc-btn--primary     { background: var(--accent); color: #fff; }
+.pcc-btn--secondary   { background: transparent; color: var(--fg-1); border-color: var(--pcc-ink); }
+.pcc-btn--ghost       { background: transparent; color: var(--fg-1); }
+.pcc-btn--onDark      { background: #fff; color: var(--fg-1); }
+.pcc-btn--outlineDark { background: transparent; color: #fff; border-color: rgba(255,255,255,0.4); }
+.pcc-btn--outlineRed  { background: transparent; color: var(--accent); border-color: var(--accent); }
+
+@media (hover: hover) {
+  .pcc-btn--primary:hover     { background: var(--accent-deep); color: #fff; }
+  .pcc-btn--secondary:hover   { background: var(--pcc-ink); color: #fff; }
+  .pcc-btn--ghost:hover       { background: var(--bg-2); color: var(--fg-1); }
+  .pcc-btn--onDark:hover      { background: var(--pcc-gray-100); color: var(--fg-1); }
+  .pcc-btn--outlineDark:hover { background: #fff; color: var(--pcc-ink); border-color: #fff; }
+  .pcc-btn--outlineRed:hover  { background: var(--accent); color: #fff; }
+  .pcc-btn:hover .pcc-btn-arrow { transform: translateX(4px); }
+}
+
+/* ---------- Enlaces sin el subrayado global de <a> ---------- */
+.pcc-plain, .pcc-plain:hover { text-decoration: none; color: inherit; }
+
+/* ---------- Navegación ---------- */
+.pcc-nav {
+  position: sticky; top: 0; z-index: 50;
+  height: 88px;
+  background: rgba(255,255,255,0.96);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  transition: box-shadow 300ms var(--ease), border-color 300ms var(--ease);
+}
+.pcc-nav.is-scrolled {
+  box-shadow: 0 10px 30px -18px rgba(20,24,29,0.35);
+  border-bottom-color: transparent;
+}
+.pcc-nav-link {
+  position: relative;
+  display: inline-block;
+  padding: 6px 0;
+  font-size: 13px; font-weight: 500; letter-spacing: 0.02em;
+  color: var(--fg-2);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 150ms var(--ease);
+}
+.pcc-nav-link:hover { color: var(--fg-1); text-decoration: none; }
+.pcc-nav-link[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.pcc-nav-link::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 1.5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-out);
+}
+.pcc-nav-link:hover::after,
+.pcc-nav-link[aria-current="page"]::after { transform: scaleX(1); }
+
+.pcc-lang-btn {
+  background: none; border: none; cursor: pointer;
+  font: inherit; letter-spacing: inherit;
+  color: var(--fg-4); font-weight: 500;
+  padding: 6px 6px;
+  transition: color 150ms var(--ease);
+}
+.pcc-lang-btn:hover { color: var(--fg-1); }
+.pcc-lang-btn[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
+
+/* ---------- Menú móvil ---------- */
+.pcc-menu {
+  position: fixed; inset: 0; z-index: 49;
+  background: #0d1015;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px;
+  padding: 88px 24px 32px;
+  overflow-y: auto;
+}
+.pcc-menu-link {
+  background: none; border: none; cursor: pointer;
+  color: #fff;
+  font-size: 26px; font-weight: 600; font-family: var(--font-display);
+  letter-spacing: 0.01em;
+  padding: 11px 0;
+  width: 100%; text-align: center;
+  text-decoration: none;
+  transition: color 150ms var(--ease);
+}
+.pcc-menu-link:hover { color: #fff; text-decoration: none; }
+.pcc-menu-link[aria-current="page"] { color: var(--accent); }
+
+/* ---------- Pie de página ---------- */
+.pcc-foot-link {
+  color: rgba(255,255,255,0.7);
+  font-size: 13.5px;
+  text-decoration: none;
+  display: inline-block;
+  transition: color 150ms var(--ease), transform 220ms var(--ease-out);
+}
+.pcc-foot-link:hover { color: #fff; text-decoration: none; transform: translateX(4px); }
+.pcc-social {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(255,255,255,0.18);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,0.6);
+  transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease);
+}
+.pcc-social:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- Portada (textos) ---------- */
+
+
+.pcc-hero-title {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(38px, 4.4vw, 68px); line-height: 1.05; letter-spacing: -0.025em;
+  color: #fff; margin: 0 0 24px;
+  text-wrap: balance;
+}
+
+.pcc-hero-kicker {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent); font-weight: 600; margin-bottom: 18px;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.pcc-hero-lead { font-size: 17px; line-height: 1.55; color: rgba(255,255,255,0.78); max-width: 540px; margin: 0; }
+
+/* ---------- Portada con scroll: el escenario queda fijo y la animación avanza al bajar ---------- */
+.pcc-scrolly { position: relative; background: #0d1015; color: #fff; height: calc(100vh - 88px + 280vh); }
+.pcc-scrolly-stage {
+  position: sticky; top: 88px;
+  height: calc(100vh - 88px); height: calc(100svh - 88px);
+  min-height: 540px; overflow: hidden;
+}
+.pcc-scrolly-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pcc-scrolly-text { position: relative; padding-top: clamp(36px, 7.5vh, 76px); }
+.pcc-scrolly-chs { position: relative; }
+.pcc-scrolly-ch {
+  position: absolute; left: 0; right: 0; top: 0;
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 72px; align-items: end;
+  will-change: opacity, transform;
+}
+.pcc-scrolly-ch + .pcc-scrolly-ch { opacity: 0; visibility: hidden; }   /* aparecen con el scroll */
+.pcc-scrolly-title { font-size: clamp(34px, min(4.3vw, 6.8vh), 66px); margin: 0; }
+.pcc-scrolly-ch .pcc-hero-kicker { margin-bottom: 20px; }
+.pcc-scrolly-side { display: grid; gap: 24px; padding-bottom: 8px; }
+.pcc-scrolly-side .pcc-hero-lead { font-size: 16px; max-width: 440px; }
+.pcc-scrolly-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.pcc-scrolly-foot {
+  position: absolute; left: 0; right: 0; bottom: 26px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  pointer-events: none; font-family: var(--font-mono);
+}
+.pcc-scrolly-steps { display: flex; align-items: center; gap: 8px; }
+.pcc-scrolly-steps i { width: 28px; height: 2px; background: rgba(255,255,255,0.22); transition: background-color 400ms var(--ease); }
+.pcc-scrolly-steps i.is-on { background: var(--accent); }
+.pcc-scrolly-hint {
+  margin-left: 14px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(255,255,255,0.55); opacity: 0; transition: opacity 400ms var(--ease);
+}
+.pcc-scrolly-hint.is-on { opacity: 1; }
+.pcc-scrolly-read { display: flex; align-items: baseline; gap: 12px; font-size: 11px; color: rgba(255,255,255,0.5); white-space: nowrap; }
+.pcc-scrolly-read b { font-size: 18px; font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; }
+.pcc-scrolly-phase {
+  display: inline-flex; align-items: center; gap: 8px; align-self: center;
+  letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.62);
+  transition: color 300ms var(--ease);
+}
+.pcc-scrolly-phase::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+.pcc-scrolly-phase.is-ok { color: #fff; }
+.pcc-scrolly-phase.is-ok::before { background: var(--accent); }
+/* Con "reducir movimiento": portada normal, sin escenario fijo */
+.pcc-scrolly.is-static { height: auto; }
+.pcc-scrolly.is-static .pcc-scrolly-stage { position: relative; top: 0; }
+.pcc-scrolly.is-static .pcc-scrolly-ch + .pcc-scrolly-ch,
+.pcc-scrolly.is-static .pcc-scrolly-hint { display: none; }
+
+/* ---------- Nuevo producto: Isolating Spark Gap ---------- */
+.pcc-sg { background: #f3f4f6; padding: 112px 0; border-bottom: 1px solid var(--border); }
+.pcc-sg-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: 80px; align-items: center; }
+.pcc-sg-visual { position: relative; display: flex; justify-content: center; padding-bottom: 28px; }
+.pcc-sg-visual img { position: relative; width: auto; height: min(520px, 60vh); max-width: 100%; }
+.pcc-sg-visual::after {           /* sombra de apoyo bajo el producto */
+  content: ''; position: absolute; left: 50%; bottom: 14px; width: 190px; height: 22px; margin-left: -95px;
+  background: radial-gradient(closest-side, rgba(13,16,21,0.22), rgba(13,16,21,0));
+}
+.pcc-sg-kicker {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent); font-weight: 600; margin-bottom: 18px;
+}
+.pcc-sg-title {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(34px, 3.8vw, 56px); line-height: 1.05; letter-spacing: -0.025em;
+  color: var(--fg-1); margin: 0 0 22px;
+}
+.pcc-sg-title span { display: block; color: var(--accent); }
+.pcc-sg-lead { font-size: 17px; line-height: 1.55; color: var(--fg-2); max-width: 520px; margin: 0 0 28px; }
+.pcc-sg-specs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+.pcc-sg-specs span {
+  font-family: var(--font-mono); font-size: 12px; color: var(--fg-1);
+  background: #fff; border: 1px solid var(--border); padding: 7px 12px;
+}
+
+/* ---------- Tarjetas de industria ---------- */
+.pcc-ind-card {
+  position: relative; display: block; overflow: hidden;
+  min-height: 420px;
+  color: #fff; text-decoration: none;
+  background: #0d1015;
+}
+.pcc-ind-card:hover { color: #fff; text-decoration: none; }
+.pcc-ind-card .ind-img { position: absolute; inset: 0; transition: transform 1100ms var(--ease-out); }
+.pcc-ind-card .ind-img img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;
+  filter: grayscale(1) contrast(1.05);
+}
+.pcc-ind-card .ind-shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(13,16,21,0.1) 0%, rgba(13,16,21,0.85) 100%);
+  transition: opacity 500ms var(--ease);
+}
+.pcc-ind-card .ind-icon {
+  width: 56px; height: 56px;
+  border: 1px solid rgba(255,255,255,0.3);
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 300ms var(--ease), background-color 300ms var(--ease);
+}
+.pcc-ind-card .ind-cta {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #fff;
+  padding-bottom: 5px;
+  background: linear-gradient(var(--accent), var(--accent)) left bottom / 100% 1px no-repeat;
+}
+.pcc-ind-card .ind-cta .pcc-icon { transition: transform 260ms var(--ease-out); }
+@media (hover: hover) {
+  .pcc-ind-card:hover .ind-img   { transform: scale(1.05); }
+  .pcc-ind-card:hover .ind-shade { opacity: 0.82; }
+  .pcc-ind-card:hover .ind-icon  { background: var(--accent); border-color: var(--accent); }
+  .pcc-ind-card:hover .ind-cta .pcc-icon { transform: translateX(5px); }
+}
+
+/* Con un número impar de industrias, la última ocupa todo el ancho (sin hueco vacío al lado) */
+.pcc-industry-cards > .pcc-ind-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* ---------- Celdas de clientes ---------- */
+.pcc-wm-cell {
+  position: relative;
+  padding: 28px 24px;
+  border-right: 1px solid rgba(255,255,255,0.12);
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  display: flex; flex-direction: column; justify-content: space-between;
+  min-height: 110px;
+  transition: background-color 250ms var(--ease);
+}
+.pcc-wm-cell .wm-meta { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; color: rgba(255,255,255,0.4); transition: color 250ms var(--ease); }
+.pcc-wm-cell .wm {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(16px, 1.8vw, 26px); letter-spacing: -0.01em; line-height: 1;
+  color: rgba(255,255,255,0.7);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: color 250ms var(--ease);
+}
+@media (hover: hover) {
+  .pcc-wm-cell:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .pcc-wm-cell:hover .wm { color: #fff; }
+  .pcc-wm-cell:hover .wm-meta { color: var(--accent); }
+}
+
+/* ---------- Tarjetas con borde: línea de acento superior ---------- */
+.pcc-card-accent { position: relative; transition: background-color 250ms var(--ease); }
+.pcc-card-accent::before {
+  content: '';
+  position: absolute; left: 0; top: 0;
+  height: 2px; width: 100%;
+  background: var(--accent);
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform 450ms var(--ease-out);
+}
+@media (hover: hover) {
+  .pcc-card-accent:hover::before { transform: scaleX(1); }
+  .pcc-card-accent:hover { background: var(--bg-2); }
+}
+
+/* ---------- Tarjetas de producto ---------- */
+.pcc-product {
+  background: #fff; cursor: pointer; text-align: left;
+  color: inherit; text-decoration: none;
+  transition: background-color 200ms var(--ease), border-color 200ms var(--ease);
+}
+.pcc-product:hover { color: inherit; text-decoration: none; }
+.pcc-product--bordered { border: 1px solid var(--border); }
+@media (hover: hover) { .pcc-product--bordered:hover { border-color: var(--pcc-gray-300); } }
+.pcc-product .pcc-product-img img { transition: transform 900ms var(--ease-out); }
+.pcc-product .pcc-product-go { color: var(--fg-3); transition: transform 260ms var(--ease-out), color 200ms var(--ease); }
+@media (hover: hover) {
+  .pcc-product:hover { background: var(--bg-2); }
+  .pcc-product:hover .pcc-product-img img { transform: scale(1.05); }
+  .pcc-product:hover .pcc-product-go { color: var(--accent); transform: translate(2px, -2px); }
+}
+
+/* ---------- Carrusel infinito (marquee) ---------- */
+.pcc-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.pcc-marquee-track { display: inline-flex; white-space: nowrap; }
+.pcc-proj-card { flex: 0 0 auto; width: 420px; }
+.pcc-proj-card .pcc-proj-img { overflow: hidden; margin-bottom: 20px; aspect-ratio: 4 / 3; background: var(--bg-2); }
+.pcc-proj-card .pcc-proj-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 900ms var(--ease-out); }
+@media (hover: hover) { .pcc-proj-card:hover .pcc-proj-img img { transform: scale(1.04); } }
+
+/* ---------- Enlace con subrayado de acento ---------- */
+.pcc-link-accent {
+  display: inline-flex; align-items: center; gap: 12px;
+  color: #fff; text-decoration: none; cursor: pointer;
+  padding-bottom: 6px;
+  background: linear-gradient(var(--accent), var(--accent)) left bottom / 100% 1px no-repeat;
+}
+.pcc-link-accent:hover { color: #fff; text-decoration: none; }
+.pcc-link-accent .pcc-icon { transition: transform 260ms var(--ease-out); }
+@media (hover: hover) { .pcc-link-accent:hover .pcc-icon { transform: translate(3px, -3px); } }
+
+/* ---------- Pestañas (Servicios) ---------- */
+.pcc-tab {
+  background: transparent; border: none; cursor: pointer;
+  padding: 22px 32px;
+  font-family: var(--font-body); font-size: 14.5px; font-weight: 600; letter-spacing: 0.01em;
+  color: var(--fg-3);
+  position: relative;
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0; white-space: nowrap;
+  transition: color 200ms var(--ease), background-color 200ms var(--ease);
+}
+.pcc-tab:hover { color: var(--fg-1); }
+.pcc-tab .pcc-tab-n { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; font-weight: 600; color: var(--fg-4); transition: color 200ms var(--ease); }
+.pcc-tab .pcc-icon { color: var(--fg-4); transition: color 200ms var(--ease); }
+.pcc-tab::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--accent);
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform 380ms var(--ease-out);
+}
+.pcc-tab[aria-selected="true"] { background: var(--bg-2); color: var(--fg-1); }
+.pcc-tab[aria-selected="true"] .pcc-tab-n,
+.pcc-tab[aria-selected="true"] .pcc-icon { color: var(--accent); }
+.pcc-tab[aria-selected="true"]::after { transform: scaleX(1); }
+
+.pcc-tabs-bar { top: 88px; }
+.pcc-tabs::-webkit-scrollbar { display: none; }
+
+/* ---------- Campos de formulario ---------- */
+.pcc-input {
+  width: 100%; padding: 14px 16px; font-size: 15px;
+  border: 1px solid var(--border); border-radius: 0; background: #fff;
+  font-family: var(--font-body); color: var(--fg-1);
+  outline: none;
+  transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.pcc-input:hover { border-color: var(--pcc-gray-300); }
+.pcc-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.pcc-label {
+  font-family: var(--font-mono); font-size: 11px; color: var(--fg-3);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 8px; display: block; font-weight: 600;
+}
+
+/* ---------- Fondo con video ---------- */
+.pcc-bgvideo { position: absolute; inset: 0; overflow: hidden; background: #0d1015; }
+.pcc-bgvideo video, .pcc-bgvideo img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  filter: grayscale(1) contrast(1.08) brightness(0.9);
+}
+.pcc-bgvideo video { opacity: 0; transition: opacity 1200ms var(--ease); }
+/* Velo oscuro sobre el video: denso a la izquierda (texto), casi abierto a la derecha (imagen) */
+.pcc-cta-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(13,16,21,0.90) 0%, rgba(13,16,21,0.70) 42%, rgba(13,16,21,0.18) 100%),
+    linear-gradient(0deg, rgba(13,16,21,0.55) 0%, rgba(13,16,21,0) 40%);
+}
+.pcc-bgvideo video.is-ready { opacity: 1; }
+
+/* ---------- Titular por palabras: sin animación se ve como texto normal ---------- */
+.pcc-word { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.12em 0; margin: -0.12em 0; }
+.pcc-word > span { display: inline-block; }
+
+/* ==========================================================================
+   2) MOVIMIENTO
+   ========================================================================== */
 @media (prefers-reduced-motion: no-preference) {
 
-  /* ---------- Keyframes ---------- */
-  @keyframes pcc-fade-in {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
-  @keyframes pcc-fade-up {
-    from { opacity: 0; transform: translate3d(0, 24px, 0); }
-    to   { opacity: 1; transform: translate3d(0, 0, 0); }
-  }
-  @keyframes pcc-fade-up-sm {
-    from { opacity: 0; transform: translate3d(0, 12px, 0); }
-    to   { opacity: 1; transform: translate3d(0, 0, 0); }
-  }
-  @keyframes pcc-fade-right {
-    from { opacity: 0; transform: translate3d(-24px, 0, 0); }
-    to   { opacity: 1; transform: translate3d(0, 0, 0); }
-  }
-  @keyframes pcc-fade-left {
-    from { opacity: 0; transform: translate3d(24px, 0, 0); }
-    to   { opacity: 1; transform: translate3d(0, 0, 0); }
-  }
-  @keyframes pcc-scale-in {
-    from { opacity: 0; transform: scale(0.96); }
-    to   { opacity: 1; transform: scale(1); }
-  }
-  @keyframes pcc-clip-reveal {
-    from { clip-path: inset(0 100% 0 0); }
-    to   { clip-path: inset(0 0 0 0); }
-  }
-  @keyframes pcc-clip-reveal-up {
-    from { clip-path: inset(100% 0 0 0); }
-    to   { clip-path: inset(0 0 0 0); }
-  }
-  @keyframes pcc-line-grow {
-    from { transform: scaleX(0); }
-    to   { transform: scaleX(1); }
-  }
-  @keyframes pcc-image-zoom {
-    from { transform: scale(1.08); }
-    to   { transform: scale(1); }
-  }
-  @keyframes pcc-pulse {
-    0%, 100% { opacity: 0.4; }
-    50%      { opacity: 1; }
-  }
-  @keyframes pcc-pulse-ring {
-    0%   { transform: scale(0.85); opacity: 0.7; }
-    80%  { transform: scale(1.6); opacity: 0; }
-    100% { transform: scale(1.6); opacity: 0; }
-  }
-  @keyframes pcc-blink {
-    0%, 50%, 100% { opacity: 1; }
-    25%, 75%      { opacity: 0.3; }
-  }
-  @keyframes pcc-marquee {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(-50%, 0, 0); }
-  }
-  @keyframes pcc-shimmer {
-    from { background-position: -200% 0; }
-    to   { background-position: 200% 0; }
-  }
-  @keyframes pcc-arrow-nudge {
-    0%, 100% { transform: translateX(0); }
-    50%      { transform: translateX(3px); }
-  }
-  @keyframes pcc-bar-grow {
-    from { transform: scaleY(0); }
-    to   { transform: scaleY(1); }
-  }
-  @keyframes pcc-rotate-slow {
-    from { transform: rotate(0deg); }
-    to   { transform: rotate(360deg); }
-  }
-  @keyframes pcc-float {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-6px); }
-  }
+  @keyframes pcc-fade-in   { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pcc-fade-up   { from { opacity: 0; transform: translate3d(0, 26px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes pcc-fade-up-sm{ from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes pcc-word-up   { from { transform: translate3d(0, 108%, 0); } to { transform: translate3d(0, 0, 0); } }
+  @keyframes pcc-image-zoom{ from { transform: scale(1.08); } to { transform: scale(1); } }
+  @keyframes pcc-blink     { 0%, 50%, 100% { opacity: 1; } 25%, 75% { opacity: 0.3; } }
+  @keyframes pcc-marquee   { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+  @keyframes pcc-float     { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes pcc-progress  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes pcc-kenburns  { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.1) translate3d(-1.5%, -1%, 0); } }
 
-  /* ---------- Reveal-on-scroll utility ---------- */
-  /* Hidden default, animates when [data-reveal] gets .is-in via IntersectionObserver */
-  [data-reveal] {
-    opacity: 0;
-    will-change: opacity, transform;
-  }
-  [data-reveal="fade"]      { /* opacity only */ }
-  [data-reveal="up"]        { transform: translate3d(0, 24px, 0); }
-  [data-reveal="up-sm"]     { transform: translate3d(0, 12px, 0); }
-  [data-reveal="right"]     { transform: translate3d(-24px, 0, 0); }
-  [data-reveal="left"]      { transform: translate3d(24px, 0, 0); }
-  [data-reveal="scale"]     { transform: scale(0.96); }
-  [data-reveal="clip"]      { opacity: 1; clip-path: inset(0 100% 0 0); }
-  [data-reveal="clip-up"]   { opacity: 1; clip-path: inset(100% 0 0 0); }
-  [data-reveal="line"]      { opacity: 1; transform: scaleX(0); transform-origin: left center; }
-  [data-reveal="bar"]       { opacity: 1; transform: scaleY(0); transform-origin: bottom center; }
-  [data-reveal="zoom"]      { opacity: 1; transform: scale(1.08); }
+  /* ---------- Reveal al hacer scroll ---------- */
+  [data-reveal] { opacity: 0; }
+  [data-reveal="up"]      { transform: translate3d(0, 28px, 0); }
+  [data-reveal="up-sm"]   { transform: translate3d(0, 12px, 0); }
+  [data-reveal="right"]   { transform: translate3d(-28px, 0, 0); }
+  [data-reveal="left"]    { transform: translate3d(28px, 0, 0); }
+  [data-reveal="scale"]   { transform: scale(0.96); }
+  [data-reveal="clip"]    { opacity: 1; clip-path: inset(0 100% 0 0); }
+  [data-reveal="clip-up"] { opacity: 1; clip-path: inset(100% 0 0 0); }
+  [data-reveal="line"]    { opacity: 1; transform: scaleX(0); transform-origin: left center; }
+  [data-reveal="bar"]     { opacity: 1; transform: scaleY(0); transform-origin: bottom center; }
+  [data-reveal="zoom"]    { opacity: 1; transform: scale(1.08); }
 
   [data-reveal].is-in {
     opacity: 1;
     transform: none;
     clip-path: inset(0 0 0 0);
     transition:
-      opacity 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      clip-path 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      opacity 800ms var(--ease-out),
+      transform 1000ms var(--ease-out),
+      clip-path 1200ms var(--ease-out);
     transition-delay: var(--reveal-delay, 0ms);
   }
   [data-reveal="line"].is-in,
   [data-reveal="bar"].is-in {
-    transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 1100ms var(--ease-out);
     transition-delay: var(--reveal-delay, 0ms);
   }
 
-  /* ---------- Page enter ---------- */
-  [data-page-enter] > * {
-    animation: pcc-fade-up 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  [data-page-enter] > *:nth-child(1) { animation-delay: 0ms; }
-  [data-page-enter] > *:nth-child(2) { animation-delay: 80ms; }
-  [data-page-enter] > *:nth-child(3) { animation-delay: 160ms; }
+  /* Escalonado entre hermanos (tope ≈ 600 ms para que una grilla larga no se haga esperar) */
+  .pcc-stagger > *:nth-child(2)  { --reveal-delay: 60ms; }
+  .pcc-stagger > *:nth-child(3)  { --reveal-delay: 120ms; }
+  .pcc-stagger > *:nth-child(4)  { --reveal-delay: 180ms; }
+  .pcc-stagger > *:nth-child(5)  { --reveal-delay: 240ms; }
+  .pcc-stagger > *:nth-child(6)  { --reveal-delay: 300ms; }
+  .pcc-stagger > *:nth-child(7)  { --reveal-delay: 350ms; }
+  .pcc-stagger > *:nth-child(8)  { --reveal-delay: 400ms; }
+  .pcc-stagger > *:nth-child(9)  { --reveal-delay: 440ms; }
+  .pcc-stagger > *:nth-child(10) { --reveal-delay: 480ms; }
+  .pcc-stagger > *:nth-child(11) { --reveal-delay: 520ms; }
+  .pcc-stagger > *:nth-child(12) { --reveal-delay: 560ms; }
+  .pcc-stagger > *:nth-child(n+13) { --reveal-delay: 600ms; }
 
-  /* ---------- Hover lift ---------- */
-  .pcc-lift {
-    transition:
-      transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      box-shadow 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      background 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .pcc-lift:hover {
-    transform: translateY(-3px);
-  }
-
-  /* ---------- Underline link sweep ---------- */
-  .pcc-underline {
-    position: relative;
-    display: inline-block;
-  }
-  .pcc-underline::after {
-    content: '';
-    position: absolute;
-    left: 0; right: 0; bottom: -2px;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: right center;
-    transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .pcc-underline:hover::after {
+  /* La línea del antetítulo se dibuja cuando su bloque entra */
+  [data-reveal] .pcc-eyebrow-line { transform: scaleX(0); transform-origin: left center; }
+  [data-reveal].is-in .pcc-eyebrow-line {
     transform: scaleX(1);
-    transform-origin: left center;
+    transition: transform 900ms var(--ease-out) calc(var(--reveal-delay, 0ms) + 250ms);
   }
 
-  /* ---------- Shimmer hover for images ---------- */
-  .pcc-img-zoom { overflow: hidden; }
-  .pcc-img-zoom > * {
-    transition: transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* ---------- Cambio de página ---------- */
+  .pcc-view { animation: pcc-fade-in 420ms var(--ease) both; }
+
+  /* ---------- Portada: entrada del contenido ---------- */
+  .pcc-hero-in { opacity: 0; }
+  .pcc-scrolly-canvas { animation: pcc-fade-in 1400ms var(--ease) 150ms both; }
+  .pcc-scrolly .pcc-hero-in {
+    animation: pcc-fade-up 900ms var(--ease-out) both;
+    animation-delay: var(--d, 0ms);
   }
-  .pcc-img-zoom:hover > * {
-    transform: scale(1.05);
+  .pcc-split .pcc-word > span { transform: translate3d(0, 108%, 0); }
+  .pcc-split.is-playing .pcc-word > span {
+    animation: pcc-word-up 1000ms var(--ease-out) both;
+    animation-delay: var(--d, 0ms);
   }
 
-  /* ---------- Button shine ---------- */
-  .pcc-btn-shine {
-    position: relative;
-    overflow: hidden;
-  }
-  .pcc-btn-shine::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.25) 50%, transparent 70%);
-    transform: translateX(-120%);
-    transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    pointer-events: none;
-  }
-  .pcc-btn-shine:hover::before {
-    transform: translateX(120%);
-  }
 
-  /* ---------- Arrow icon nudge on parent hover ---------- */
-  .pcc-arrow-host:hover .pcc-arrow,
-  .pcc-arrow-host:hover [data-lucide="arrow-right"],
-  .pcc-arrow-host:hover [data-lucide="arrow-up-right"] {
-    animation: pcc-arrow-nudge 700ms cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-  }
+  /* ---------- Menú móvil ---------- */
+  .pcc-menu { animation: pcc-fade-in 260ms var(--ease) both; }
+  .pcc-menu > * { animation: pcc-fade-up-sm 520ms var(--ease-out) both; animation-delay: calc(60ms + var(--i, 0) * 40ms); }
 
-  /* ---------- Status dot pulse ---------- */
-  .pcc-pulse-dot {
-    position: relative;
-  }
-  .pcc-pulse-dot::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: currentColor;
-    animation: pcc-pulse-ring 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-  }
+  /* ---------- Marquee ---------- */
+  .pcc-marquee-track { animation: pcc-marquee 70s linear infinite; }
+  .pcc-marquee:hover .pcc-marquee-track { animation-play-state: paused; }
+  .pcc-reach-track { animation-duration: 45s; }
 
-  /* ---------- Marquee track ---------- */
-  .pcc-marquee {
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  }
-  .pcc-marquee-track {
-    display: inline-flex;
-    animation: pcc-marquee 60s linear infinite;
-    white-space: nowrap;
-  }
-  .pcc-marquee:hover .pcc-marquee-track {
-    animation-play-state: paused;
-  }
-  .pcc-reach-track {
-    animation-duration: 45s !important;
-  }
+  /* ---------- Imagen de cabecera: zoom de entrada ---------- */
+  .pcc-hero-bg { animation: pcc-image-zoom 1800ms var(--ease-out) both; }
 
-  /* ---------- Stagger helper ---------- */
-  .pcc-stagger > * { --reveal-delay: 0ms; }
-  .pcc-stagger > *:nth-child(1)  { --reveal-delay: 0ms;   }
-  .pcc-stagger > *:nth-child(2)  { --reveal-delay: 70ms;  }
-  .pcc-stagger > *:nth-child(3)  { --reveal-delay: 140ms; }
-  .pcc-stagger > *:nth-child(4)  { --reveal-delay: 210ms; }
-  .pcc-stagger > *:nth-child(5)  { --reveal-delay: 280ms; }
-  .pcc-stagger > *:nth-child(6)  { --reveal-delay: 350ms; }
-  .pcc-stagger > *:nth-child(7)  { --reveal-delay: 420ms; }
-  .pcc-stagger > *:nth-child(8)  { --reveal-delay: 490ms; }
-  .pcc-stagger > *:nth-child(9)  { --reveal-delay: 560ms; }
-  .pcc-stagger > *:nth-child(10) { --reveal-delay: 630ms; }
-  .pcc-stagger > *:nth-child(11) { --reveal-delay: 700ms; }
-  .pcc-stagger > *:nth-child(12) { --reveal-delay: 770ms; }
-  .pcc-stagger > *:nth-child(13) { --reveal-delay: 840ms; }
-  .pcc-stagger > *:nth-child(14) { --reveal-delay: 910ms; }
-  .pcc-stagger > *:nth-child(15) { --reveal-delay: 980ms; }
-  .pcc-stagger > *:nth-child(16) { --reveal-delay: 1050ms;}
+  /* ---------- Fondo fotográfico con movimiento lento ---------- */
+  .pcc-kenburns { animation: pcc-kenburns 22s ease-in-out infinite alternate; }
 
-  /* ---------- Nav link active underline grow ---------- */
-  .pcc-nav-link {
-    position: relative;
-  }
-  .pcc-nav-link::after {
-    content: '';
-    position: absolute;
-    left: 0; right: 0; bottom: -1px;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .pcc-nav-link:hover::after { transform: scaleX(1); }
+  /* El video de fondo suma un acercamiento lento de cámara */
+  .pcc-cta-bg video, .pcc-cta-bg img { animation: pcc-kenburns 26s ease-in-out infinite alternate; }
 
-  /* ---------- Form input focus glow ---------- */
-  .pcc-input {
-    transition: border-color 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-                box-shadow 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-                background 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .pcc-input:focus {
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent), transparent 80%);
-  }
-
-  /* ---------- Tabs ---------- */
-  .pcc-tab-indicator {
-    transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
-                width 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  /* ---------- Bordered card hover (top accent line) ---------- */
-  .pcc-card-accent {
-    position: relative;
-    transition: background 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .pcc-card-accent::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0;
-    height: 2px;
-    width: 100%;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .pcc-card-accent:hover::before { transform: scaleX(1); }
-  .pcc-card-accent:hover { background: var(--bg-2); }
-
-  /* ---------- Hero parallax bg micro-animation ---------- */
-  .pcc-hero-bg {
-    animation: pcc-image-zoom 1600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
-  /* ---------- Float (decorative) ---------- */
-  .pcc-float { animation: pcc-float 5s ease-in-out infinite; }
-  .pcc-spin-slow { animation: pcc-rotate-slow 40s linear infinite; }
+  /* ---------- Decorativos ---------- */
+  .pcc-float { animation: pcc-float 6s ease-in-out infinite; }
   .pcc-blink { animation: pcc-blink 2.4s ease-in-out infinite; }
 
-  /* ---------- Page content fade-in (initial mount) ---------- */
-  .pcc-page-fade {
-    animation: pcc-fade-up 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
+  /* ---------- Entrada inicial de contenidos ---------- */
+  .pcc-page-fade { animation: pcc-fade-up 700ms var(--ease-out) both; }
+  .pcc-nav-enter { animation: pcc-fade-up-sm 500ms var(--ease-out) both; }
 
-  /* ---------- Nav enter ---------- */
-  .pcc-nav-enter {
-    animation: pcc-fade-up-sm 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  .pcc-logo-link img,
-  .pcc-logo-link svg {
-    transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .pcc-logo-link:hover img,
-  .pcc-logo-link:hover svg {
-    transform: rotate(-6deg) scale(1.04);
-  }
+  .pcc-logo-link img { transition: transform 400ms var(--ease-out); }
+  @media (hover: hover) { .pcc-logo-link:hover img { transform: rotate(-6deg) scale(1.04); } }
 
-  /* ---------- CTA button shine + lift ---------- */
+  /* ---------- Brillo del botón principal de la barra ---------- */
+  .pcc-cta-btn { overflow: hidden; }
   .pcc-cta-btn::before {
     content: '';
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0;
     background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.28) 50%, transparent 70%);
     transform: translateX(-120%);
-    transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 700ms var(--ease-out);
     pointer-events: none;
   }
-  .pcc-cta-btn:hover::before { transform: translateX(120%); }
-  .pcc-cta-btn:hover { transform: translateY(-1px); }
-  .pcc-cta-btn:active { transform: translateY(0); }
-
-  /* ---------- Footer link hover ---------- */
-  .pcc-foot-link:hover {
-    color: #fff !important;
-    padding-left: 4px;
-  }
-
-  /* ---------- Footer social hover ---------- */
-  .pcc-social:hover {
-    background: var(--accent);
-    border-color: var(--accent) !important;
-    color: #fff !important;
-  }
+  @media (hover: hover) { .pcc-cta-btn:hover::before { transform: translateX(120%); } }
 }
 
-/* Reduced motion: disable everything */
+/* ==========================================================================
+   3) MOVIMIENTO REDUCIDO
+   Todo queda visible y utilizable; solo se quita el desplazamiento.
+   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
-  .pcc-marquee-track { animation: none !important; }
-  .pcc-hero-bg, .pcc-page-fade { animation: none !important; }
+  /* Sin animación, las tiras infinitas se vuelven desplazables a mano */
+  .pcc-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .pcc-bgvideo video { transition: none; }
 }

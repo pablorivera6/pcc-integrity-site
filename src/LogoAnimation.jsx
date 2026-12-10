@@ -4,7 +4,7 @@
 //   - a precise horizontal SCAN LINE that sweeps over the logo (like an industrial scanner / energization sweep)
 //   - corner brackets that draw in when the logo settles (engineering target reticle)
 //   - a one-shot expanding ring on each scan completion (clean, no diffuse pulse)
-function LogoAnimation({ height = 480, lang = 'es' }) {
+function LogoAnimation({ height = 480, lang = 'es', active = true }) {
   const { useEffect, useRef, useState } = React;
   const wrapRef = useRef(null);
   const [tn, setTn] = useState(0);
@@ -22,17 +22,18 @@ function LogoAnimation({ height = 480, lang = 'es' }) {
   }, []);
 
   useEffect(() => {
-    let raf;
+    const el = wrapRef.current;
+    if (!el || !active) return;
     const start = performance.now();
     const CYCLE = 8000;
-    const loop = (t) => {
-      const e = (t - start) % CYCLE;
+    // Corre solo cuando la escena está activa y en pantalla (antes re-renderizaba 60 veces
+    // por segundo aunque estuviera oculta). Con "reducir movimiento": logo ya asentado.
+    const loop = visibleLoop(el, (t) => {
+      const e = (((t - start) % CYCLE) + CYCLE) % CYCLE;
       setTn(e / CYCLE);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+    }, { still: start + CYCLE * 0.28 });
+    return () => loop.stop();
+  }, [active]);
 
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   // Phases
@@ -160,7 +161,7 @@ function LogoAnimation({ height = 480, lang = 'es' }) {
         opacity: enterOp,
         transition:'none',
       }}>
-        <img src="assets/logo-pcc-mark.png?v=2" alt="PCC Integrity"
+        <img src="assets/logo-pcc-mark.webp" alt="PCC Integrity"
           style={{
             width:'100%', height:'100%', objectFit:'contain', display:'block',
             filter: `${brandTint} drop-shadow(0 0 14px rgba(213, 0, 50,${0.35 * settle}))`,
@@ -227,12 +228,14 @@ function LogoAnimation({ height = 480, lang = 'es' }) {
   );
 }
 
-function HeroBackgroundCycle({ lang = 'es' }) {
+// `active` = la diapositiva que contiene este fondo es la visible del carrusel.
+function HeroBackgroundCycle({ lang = 'es', active = true }) {
   const { useState, useEffect } = React;
   const [scene, setScene] = useState(0);
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
+    if (!active) return;
     const durations = [8000, 9000];
     const fadeOut = 800;
     const t1 = setTimeout(() => setFading(true), durations[scene] - fadeOut);
@@ -241,7 +244,7 @@ function HeroBackgroundCycle({ lang = 'es' }) {
       setScene(s => (s + 1) % 2);
     }, durations[scene]);
     return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, [scene]);
+  }, [scene, active]);
 
   return (
     <div style={{ position:'absolute', inset: 0, overflow:'hidden' }}>
@@ -250,14 +253,14 @@ function HeroBackgroundCycle({ lang = 'es' }) {
         opacity: scene === 0 ? (fading ? 0 : 1) : 0,
         transition: 'opacity 800ms var(--ease)',
       }}>
-        <LogoAnimation height="100%" lang={lang}/>
+        <LogoAnimation height="100%" lang={lang} active={active && scene === 0}/>
       </div>
       <div style={{
         position:'absolute', inset: 0,
         opacity: scene === 1 ? (fading ? 0 : 1) : 0,
         transition: 'opacity 800ms var(--ease)',
       }}>
-        <CorrosionAnimation height="100%"/>
+        <CorrosionAnimation height="100%" active={active && scene === 1}/>
       </div>
     </div>
   );

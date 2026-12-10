@@ -9,7 +9,7 @@ function ServicesPage({ lang, onNav, initial }) {
 
   return <>
     <section style={{ background:'#fff', borderBottom:'1px solid var(--border)' }}>
-      <Container wide style={{ padding:'120px 32px 80px' }}>
+      <Container wide className="pcc-page-header-wrap" style={{ paddingTop: 120, paddingBottom: 80 }}>
         <div className="pcc-page-header" style={{ display:'grid', gridTemplateColumns:'1fr 1.6fr', gap: 80, alignItems:'start' }}>
           <Reveal kind="right">
             <Eyebrow>{C.eyebrow}</Eyebrow>
@@ -23,45 +23,30 @@ function ServicesPage({ lang, onNav, initial }) {
       </Container>
     </section>
 
-    {/* tabs */}
-    <section style={{ background:'#fff', borderBottom:'1px solid var(--border)', position:'sticky', top: 76, zIndex: 30 }}>
+    {/* pestañas por industria: quedan fijas justo debajo de la barra de navegación */}
+    <section className="pcc-tabs-bar" style={{ background:'#fff', borderBottom:'1px solid var(--border)', position:'sticky', zIndex: 30 }}>
       <Container wide>
-        <div style={{ display:'flex', gap: 0, justifyContent:'center', flexWrap:'wrap' }}>
-          {D.industries.map((i, k) => {
-            const isActive = active === i.id;
-            return (
-              <button key={i.id} onClick={() => setActive(i.id)} style={{
-                background: isActive ? 'var(--bg-2)' : 'transparent',
-                border:'none', cursor:'pointer',
-                padding:'22px 36px',
-                fontFamily:'var(--font-body)', fontSize: 14.5, fontWeight: 600, letterSpacing:'0.01em',
-                color: isActive ? 'var(--fg-1)' : 'var(--fg-3)',
-                position:'relative',
-                display:'flex', alignItems:'center', gap: 12,
-                flexShrink: 0,
-                transition:'all 200ms var(--ease)',
-              }}
-              onMouseEnter={e => { if (!isActive) e.currentTarget.style.color = 'var(--fg-1)'; }}
-              onMouseLeave={e => { if (!isActive) e.currentTarget.style.color = 'var(--fg-3)'; }}
-              >
-                <span style={{ fontFamily:'var(--font-mono)', fontSize: 11, color: isActive ? 'var(--accent)' : 'var(--fg-4)', letterSpacing:'0.08em', fontWeight: 600 }}>0{k+1}</span>
-                <i data-lucide={i.icon} width="17" height="17" style={{ color: isActive ? 'var(--accent)' : 'var(--fg-4)' }}></i>
-                <span>{lang === 'es' ? i.esName : i.enName}</span>
-                {isActive && <span style={{ position:'absolute', left: 0, right: 0, bottom: -1, height: 2, background:'var(--accent)' }}/>}
-              </button>
-            );
-          })}
+        <div className="pcc-tabs" role="tablist" aria-label={lang === 'es' ? 'Industrias' : 'Industries'} style={{ display:'flex', gap: 0, justifyContent:'center', flexWrap:'wrap' }}>
+          {D.industries.map((i, k) => (
+            <button key={i.id} type="button" role="tab" id={'tab-' + i.id} className="pcc-tab"
+              aria-selected={active === i.id} aria-controls="pcc-service-panel"
+              onClick={() => setActive(i.id)}>
+              <span className="pcc-tab-n">0{k+1}</span>
+              <Icon name={i.icon} size={17}/>
+              <span>{lang === 'es' ? i.esName : i.enName}</span>
+            </button>
+          ))}
         </div>
       </Container>
     </section>
 
     {/* split detail */}
     <section style={{ background:'#fff' }}>
-      <div key={active} className="pcc-service-panel" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', minHeight: 720 }}>
+      <div key={active} id="pcc-service-panel" role="tabpanel" aria-labelledby={'tab-' + active} className="pcc-service-panel" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', minHeight: 720 }}>
         <div className="pcc-page-fade" style={{ position:'relative', animationDelay:'0ms' }}>
           {ind.photo
             ? <div style={{ position:'absolute', inset:0, overflow:'hidden', background:'#0d1015' }}>
-                <img src={ind.photo} alt="" className="pcc-hero-bg" style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center', filter:'grayscale(1) contrast(1.08) brightness(0.9)', display:'block' }}/>
+                <img src={ind.photo} alt="" decoding="async" className="pcc-hero-bg" style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center', filter:'grayscale(1) contrast(1.08) brightness(0.9)', display:'block' }}/>
                 <div style={{ position:'absolute', inset:0, background:'linear-gradient(180deg, rgba(13,16,21,0.15) 0%, rgba(13,16,21,0.55) 100%)' }}/>
               </div>
             : <IndustrialImage kind={ind.image} height="100%" dim={0.35} style={{ position:'absolute', inset:0 }}/>}
@@ -70,13 +55,13 @@ function ServicesPage({ lang, onNav, initial }) {
             <div style={{ fontFamily:'var(--font-display)', fontSize: 28, fontWeight: 600, color:'#fff', letterSpacing:'-0.01em' }}>{lang === 'es' ? ind.esName : ind.enName}</div>
           </div>
         </div>
-        <div className="pcc-page-fade" style={{ padding:'80px 64px', display:'flex', flexDirection:'column', justifyContent:'center', maxWidth: 720, animationDelay:'120ms' }}>
+        <div className="pcc-page-fade pcc-service-text" style={{ padding:'80px 64px', display:'flex', flexDirection:'column', justifyContent:'center', maxWidth: 720, animationDelay:'120ms' }}>
           <Eyebrow>{lang === 'es' ? 'ALCANCE TÉCNICO' : 'TECHNICAL SCOPE'}</Eyebrow>
           <h2 style={{ fontFamily:'var(--font-display)', fontWeight: 600, fontSize:'clamp(32px, 3.4vw, 48px)', lineHeight: 1.1, letterSpacing:'-0.02em', margin:'0 0 16px', textWrap:'balance' }}>
             {lang === 'es' ? ind.esName : ind.enName}
           </h2>
           <p style={{ fontSize: 17, color:'var(--fg-3)', lineHeight: 1.55, margin:'0 0 40px', maxWidth: 540 }}>{lang === 'es' ? ind.esSub : ind.enSub}</p>
-          <ul className="pcc-stagger" style={{ listStyle:'none', padding: 0, margin: 0, borderTop:'1px solid var(--border)' }}>
+          <ul style={{ listStyle:'none', padding: 0, margin: 0, borderTop:'1px solid var(--border)' }}>
             {(lang === 'es' ? ind.esItems : ind.enItems).map((it, i) => (
               <li key={i} className="pcc-page-fade" style={{ display:'grid', gridTemplateColumns:'40px 1fr', gap: 16, padding:'18px 0', borderBottom:'1px solid var(--border)', alignItems:'center', animationDelay: (200 + i * 60) + 'ms' }}>
                 <span style={{ fontFamily:'var(--font-mono)', fontSize: 12, color:'var(--fg-4)' }}>{String(i+1).padStart(2, '0')}</span>
@@ -84,22 +69,22 @@ function ServicesPage({ lang, onNav, initial }) {
               </li>
             ))}
           </ul>
-          <div style={{ marginTop: 40, display:'flex', gap: 12 }}>
-            <Button variant="primary" onClick={() => onNav('contact')} icon="arrow-right">{lang === 'es' ? 'Solicitar propuesta' : 'Request a proposal'}</Button>
-            <Button variant="ghost" onClick={() => onNav('experience')} icon="arrow-up-right">{lang === 'es' ? 'Ver proyectos' : 'See projects'}</Button>
+          <div style={{ marginTop: 40, display:'flex', gap: 12, flexWrap:'wrap' }}>
+            <Button variant="primary" href="#contact" onClick={navClick(onNav, 'contact')} icon="arrow-right">{lang === 'es' ? 'Solicitar propuesta' : 'Request a proposal'}</Button>
+            <Button variant="ghost" href="#experience" onClick={navClick(onNav, 'experience')} icon="arrow-up-right">{lang === 'es' ? 'Ver proyectos' : 'See projects'}</Button>
           </div>
         </div>
       </div>
     </section>
 
     {/* methodology */}
-    <section style={{ padding:'120px 0', background:'var(--bg-2)' }}>
+    <section className="pcc-sec" style={{ padding:'120px 0', background:'var(--bg-2)' }}>
       <Container wide>
         <Reveal kind="up" style={{ marginBottom: 56 }}>
           <Eyebrow>{lang === 'es' ? 'METODOLOGÍA' : 'METHODOLOGY'}</Eyebrow>
           <h2 style={{ fontFamily:'var(--font-display)', fontWeight: 600, fontSize:'clamp(36px, 4vw, 56px)', lineHeight: 1.05, letterSpacing:'-0.02em', margin: 0, maxWidth: 800 }}>{lang === 'es' ? 'Cómo trabajamos un proyecto, paso a paso.' : 'How we run a project, step by step.'}</h2>
         </Reveal>
-        <Reveal as="div" kind="fade" stagger className="pcc-grid-4" style={{ display:'grid', gridTemplateColumns:'repeat(5, 1fr)', gap: 1, background:'var(--border)', border:'1px solid var(--border)' }}>
+        <Reveal as="div" kind="fade" stagger className="pcc-grid-5" style={{ display:'grid', gridTemplateColumns:'repeat(5, 1fr)', gap: 1, background:'var(--border)', border:'1px solid var(--border)' }}>
           {[
             { es:'Levantamiento', en:'Assessment', esD:'Inspección de campo, planos, mediciones eléctricas y de suelo.', enD:'Field inspection, drawings, electrical and soil measurements.' },
             { es:'Diseño', en:'Design', esD:'Cálculo de demanda, dimensionamiento de ánodos y rectificadores.', enD:'Demand calculation, anode and rectifier sizing.' },
@@ -107,11 +92,11 @@ function ServicesPage({ lang, onNav, initial }) {
             { es:'Instalación', en:'Installation', esD:'Obra civil, soldadura termoreductiva, comisionamiento.', enD:'Civil works, thermite welding, commissioning.' },
             { es:'Monitoreo', en:'Monitoring', esD:'Inspecciones periódicas CIPS/DCVG/PCM y telemetría.', enD:'Periodic CIPS/DCVG/PCM inspections and telemetry.' },
           ].map((s, i) => (
-            <Reveal as="div" kind="up" key={i} className="pcc-card-accent" style={{ background:'#fff', padding:'40px 28px', minHeight: 240, position:'relative' }}>
-              <div style={{ fontFamily:'var(--font-mono)', fontSize: 11, color:'var(--accent)', fontWeight: 600, letterSpacing:'0.1em', marginBottom: 24 }}>STEP / 0{i+1}</div>
+            <Reveal as="div" kind="up" key={i} className="pcc-card-accent pcc-card-pad" style={{ background:'#fff', padding:'40px 28px', minHeight: 240, position:'relative' }}>
+              <div style={{ fontFamily:'var(--font-mono)', fontSize: 11, color:'var(--accent)', fontWeight: 600, letterSpacing:'0.1em', marginBottom: 24 }}>{lang === 'es' ? 'PASO' : 'STEP'} / 0{i+1}</div>
               <h3 style={{ fontFamily:'var(--font-display)', fontWeight: 600, fontSize: 22, margin:'0 0 12px', color:'var(--fg-1)' }}>{lang === 'es' ? s.es : s.en}</h3>
               <p style={{ fontSize: 14, color:'var(--fg-3)', lineHeight: 1.55, margin: 0 }}>{lang === 'es' ? s.esD : s.enD}</p>
-              {i < 4 && <i data-lucide="chevron-right" width="14" height="14" className="pcc-blink" style={{ position:'absolute', right: 8, top:'50%', color:'var(--fg-4)' }}></i>}
+              {i < 4 && <Icon name="chevron-right" size={14} className="pcc-blink pcc-step-arrow" style={{ position:'absolute', right: 8, top:'50%', color:'var(--fg-4)' }}/>}
             </Reveal>
           ))}
         </Reveal>

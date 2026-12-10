@@ -4,6 +4,7 @@ deployment:
     - export DEPLOYPATH=/home/proteccion/public_html/
     - /bin/cp -R assets $DEPLOYPATH
     - /bin/cp -R src $DEPLOYPATH
+    - /bin/cp -R dist $DEPLOYPATH
     - /bin/cp -R styles $DEPLOYPATH
     - /bin/cp -R uploads $DEPLOYPATH
     - /bin/cp index.html $DEPLOYPATH

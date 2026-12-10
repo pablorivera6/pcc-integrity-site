@@ -219,7 +219,7 @@ window.PCC_DATA = {
       esName: 'Oil & Gas',
       enName: 'Oil & Gas',
       icon: 'fuel',
-      photo: 'assets/industry-oil-gas.jpg',
+      photo: 'assets/industry-oil-gas.webp',
       esSub: 'Ductos, refinerías y tanques de almacenamiento.',
       enSub: 'Pipelines, refineries and storage tanks.',
       esItems: [
@@ -247,7 +247,7 @@ window.PCC_DATA = {
       esName: 'Energía eléctrica',
       enName: 'Electric Power',
       icon: 'zap',
-      photo: 'assets/industry-power.jpg',
+      photo: 'assets/industry-power.webp',
       esSub: 'Subestaciones, torres de transmisión y parques fotovoltaicos.',
       enSub: 'Substations, transmission towers and solar farms.',
       esItems: [
@@ -271,7 +271,7 @@ window.PCC_DATA = {
       esName: 'Infraestructura marítima',
       enName: 'Marine infrastructure',
       icon: 'anchor',
-      photo: 'assets/industry-marine.jpg',
+      photo: 'assets/industry-marine.webp',
       esSub: 'Muelles, pilotes, tablestacados y embarcaciones.',
       enSub: 'Piers, piles, sheet piling and vessels.',
       esItems: [
@@ -295,7 +295,7 @@ window.PCC_DATA = {
       esName: 'Industrial',
       enName: 'Industrial',
       icon: 'factory',
-      photo: 'assets/industry-industrial.jpg',
+      photo: 'assets/industry-industrial.webp',
       esSub: 'Plantas de proceso, acueductos y concreto armado.',
       enSub: 'Process plants, water networks and reinforced concrete.',
       esItems: [
@@ -319,7 +319,7 @@ window.PCC_DATA = {
       esName: 'Agua',
       enName: 'Water',
       icon: 'droplets',
-      photo: 'assets/industry-water.jpg',
+      photo: 'assets/industry-water.webp',
       esSub: 'Acueductos, plantas de tratamiento y redes de distribución.',
       enSub: 'Water mains, treatment plants and distribution networks.',
       esItems: [
@@ -346,15 +346,15 @@ window.PCC_DATA = {
     { id: 'cip',  icon: 'search-check',   esName: 'Inspección especializada', enName: 'Specialized inspection', esDesc: 'CIPS (Close Interval Potential Survey), DCVG (Direct Current Voltage Gradient), PCM (Pipeline Current Mapper).', enDesc: 'CIPS (Close Interval Potential Survey), DCVG (Direct Current Voltage Gradient), PCM (Pipeline Current Mapper).' },
   ],
   products: [
-    { sku:'REC-STD-24V-40A', esName:'Rectificador Estándar', enName:'Standard Rectifier', category:'Onshore', icon:'zap', photo:'assets/rectifier-pcc.jpg', esDesc:'Unidad de corriente impresa de uso general para ductos y tanques enterrados.', enDesc:'General-purpose impressed-current unit for buried pipelines and tanks.' },
-    { sku:'REC-PRT-12V-15A', esName:'Rectificador Portátil', enName:'Portable Rectifier', category:'Terreno',  icon:'battery-charging', photo:'assets/rectifier-portable-pcc.jpg', esDesc:'Compacto, para inspecciones de campo y ensayos temporales.', enDesc:'Compact unit for field inspections and temporary testing.' },
-    { sku:'REC-MLT-48V-120A',esName:'Rectificador Múltiple', enName:'Multiple Rectifier', category:'Multi-circuito', icon:'layers-3', photo:'assets/rectifier-standard-pcc.jpg', esDesc:'Control simultáneo de hasta 6 circuitos independientes.', enDesc:'Simultaneous control of up to 6 independent circuits.' },
-    { sku:'REC-AUT-24V-80A', esName:'Rectificador Automático', enName:'Automatic Rectifier', category:'Monitoreo', icon:'activity', photo:'assets/rectifier-automatic-pcc.png', esDesc:'Regulación automática de corriente con telemetría en tiempo real.', enDesc:'Automatic current regulation with real-time telemetry.' },
-    { sku:'REC-SOL-24V-60A', esName:'Rectificador Solar', enName:'Solar Rectifier', category:'Off-grid', icon:'sun', photo:'assets/rectifier-solar-pcc.png', esDesc:'Paneles fotovoltaicos para zonas sin red eléctrica.', enDesc:'Photovoltaic panels for off-grid locations.' },
+    { sku:'REC-STD-24V-40A', esName:'Rectificador Estándar', enName:'Standard Rectifier', category:'Onshore', icon:'zap', photo:'assets/rectifier-pcc.webp', esDesc:'Unidad de corriente impresa de uso general para ductos y tanques enterrados.', enDesc:'General-purpose impressed-current unit for buried pipelines and tanks.' },
+    { sku:'REC-PRT-12V-15A', esName:'Rectificador Portátil', enName:'Portable Rectifier', category:'Terreno',  icon:'battery-charging', photo:'assets/rectifier-portable-pcc.webp', esDesc:'Compacto, para inspecciones de campo y ensayos temporales.', enDesc:'Compact unit for field inspections and temporary testing.' },
+    { sku:'REC-MLT-48V-120A',esName:'Rectificador Múltiple', enName:'Multiple Rectifier', category:'Multi-circuito', icon:'layers-3', photo:'assets/rectifier-standard-pcc.webp', esDesc:'Control simultáneo de hasta 6 circuitos independientes.', enDesc:'Simultaneous control of up to 6 independent circuits.' },
+    { sku:'REC-AUT-24V-80A', esName:'Rectificador Automático', enName:'Automatic Rectifier', category:'Monitoreo', icon:'activity', photo:'assets/rectifier-automatic-pcc.webp', esDesc:'Regulación automática de corriente con telemetría en tiempo real.', enDesc:'Automatic current regulation with real-time telemetry.' },
+    { sku:'REC-SOL-24V-60A', esName:'Rectificador Solar', enName:'Solar Rectifier', category:'Off-grid', icon:'sun', photo:'assets/rectifier-solar-pcc.webp', esDesc:'Paneles fotovoltaicos para zonas sin red eléctrica.', enDesc:'Photovoltaic panels for off-grid locations.' },
   ],
   // Productos en inventario / stock (se irán sumando: bridas de aislamiento, splice kits, cable, ánodos…)
   stockProducts: [
-    { sku:'SPD-690-001', esName:'Isolating Spark Gap', enName:'Isolating Spark Gap', category:'Sobretensión', icon:'zap', photo:'assets/spark-gap-pcc.png', esDesc:'Descargador de aislamiento de estado sólido: aísla la DC de protección catódica y deriva hasta 100 kA de sobretensión a tierra. Sin mantenimiento.', enDesc:'Solid-state isolating spark gap: blocks cathodic protection DC and drains up to 100 kA of surge to ground. Maintenance-free.' },
+    { sku:'SPD-690-001', esName:'Isolating Spark Gap', enName:'Isolating Spark Gap', category:'Sobretensión', icon:'zap', photo:'assets/spark-gap-pcc.webp', esDesc:'Descargador de aislamiento de estado sólido: aísla la DC de protección catódica y deriva hasta 100 kA de sobretensión a tierra. Sin mantenimiento.', enDesc:'Solid-state isolating spark gap: blocks cathodic protection DC and drains up to 100 kA of surge to ground. Maintenance-free.' },
   ],
   supplyCats: [
     { id:'rect', icon:'zap', es:'Rectificadores', en:'Rectifiers', esD:'Estándar, portátil, múltiple, automático y solar.', enD:'Standard, portable, multiple, automatic and solar.' },
@@ -371,21 +371,21 @@ window.PCC_DATA = {
     { id:'stn',  icon:'map-pin', es:'Estaciones de prueba', en:'Test stations', esD:'Acceso a mediciones de potencial en puntos clave del sistema.', enD:'Access to potential measurements at key system points.' },
   ],
   projects: [
-    { esTitle:'Rehabilitación de cruces encamisados', enTitle:'Rehabilitation of cased crossings', cover:'assets/projects/rehab-cruces-encamisados.jpg' },
-    { esTitle:'Reforzamiento no metálico', enTitle:'Non-metallic reinforcement', cover:'assets/projects/reforzamiento-no-metalico.jpg' },
-    { esTitle:'Mitigación de interferencias DC y cama anódica — Sur de Colombia', enTitle:'DC interference mitigation and anode bed — Southern Colombia', cover:'assets/projects/mitigacion-dc-cama-anodica.jpg' },
-    { esTitle:'Implementación de sistema offshore — Norte de Colombia', enTitle:'Offshore system implementation — Northern Colombia', cover:'assets/projects/sistema-offshore-norte-colombia.jpg' },
-    { esTitle:'Implementación de sistemas SPC en plantas — Sur de Colombia', enTitle:'CP system implementation in plants — Southern Colombia', cover:'assets/projects/spc-plantas-sur-colombia.jpg' },
-    { esTitle:'Implementación de sistemas de alta seguridad — Centro de Colombia', enTitle:'High-security perimeter systems — Central Colombia', cover:'assets/projects/sistemas-alta-seguridad-centro-colombia.jpg' },
-    { esTitle:'Protección de 350 km de tubería con sistemas solares — Norte de Perú', enTitle:'350 km pipeline protection with solar CP systems — Northern Peru', cover:'assets/projects/proteccion-solar-tuberia-peru.jpg' },
-    { esTitle:'Modelación e implementación de PC marina en tanques — Terminal portuario', enTitle:'Marine CP modeling and implementation in tanks — Port terminal', cover:'assets/projects/pc-tanques-terminal-portuario.jpg' },
-    { esTitle:'Instalación y pruebas de PC en concreto reforzado — Terminal portuario, Norte de Colombia', enTitle:'CP installation and testing on reinforced concrete — Port terminal, Northern Colombia', cover:'assets/projects/pc-concreto-reforzado-terminal-portuario.jpg' },
-    { esTitle:'PC para tanques de agua potable con sistemas automáticos — Occidente de Colombia', enTitle:'CP for potable water tanks with automatic systems — Western Colombia', cover:'assets/projects/pc-tanques-agua-potable-occidente.jpg' },
-    { esTitle:'Rehabilitación de SPC en refinería — Norte de Perú', enTitle:'CP system rehabilitation at refinery — Northern Peru', cover:'assets/projects/rehab-spc-refineria-peru.jpg' },
-    { esTitle:'Diseño e implementación de PC y alta seguridad para poliducto — Llanos Orientales, Colombia', enTitle:'CP and high-security system design and implementation for pipeline — Eastern Plains, Colombia', cover:'assets/projects/pc-alta-seguridad-poliducto-llanos.jpg' },
-    { esTitle:'Perforaciones profundas para sistemas de protección catódica — Llanos Orientales, Colombia', enTitle:'Deep drilling for cathodic protection systems — Eastern Plains, Colombia', cover:'assets/projects/perforaciones-profundas-llanos.jpg' },
-    { esTitle:'Ingeniería, montaje y mitigación de interferencias para gasoducto — Takoradi, Ghana', enTitle:'Engineering, construction and interference mitigation for gas pipeline — Takoradi, Ghana', cover:'assets/projects/gasoducto-takoradi-ghana.jpg' },
-    { esTitle:'Sistemas generales de control de corrosión para refinería — Centro de Chile', enTitle:'General corrosion control systems for refinery — Central Chile', cover:'assets/projects/control-corrosion-refineria-chile.jpg' },
+    { esTitle:'Rehabilitación de cruces encamisados', enTitle:'Rehabilitation of cased crossings', cover:'assets/projects/rehab-cruces-encamisados.webp' },
+    { esTitle:'Reforzamiento no metálico', enTitle:'Non-metallic reinforcement', cover:'assets/projects/reforzamiento-no-metalico.webp' },
+    { esTitle:'Mitigación de interferencias DC y cama anódica — Sur de Colombia', enTitle:'DC interference mitigation and anode bed — Southern Colombia', cover:'assets/projects/mitigacion-dc-cama-anodica.webp' },
+    { esTitle:'Implementación de sistema offshore — Norte de Colombia', enTitle:'Offshore system implementation — Northern Colombia', cover:'assets/projects/sistema-offshore-norte-colombia.webp' },
+    { esTitle:'Implementación de sistemas SPC en plantas — Sur de Colombia', enTitle:'CP system implementation in plants — Southern Colombia', cover:'assets/projects/spc-plantas-sur-colombia.webp' },
+    { esTitle:'Implementación de sistemas de alta seguridad — Centro de Colombia', enTitle:'High-security perimeter systems — Central Colombia', cover:'assets/projects/sistemas-alta-seguridad-centro-colombia.webp' },
+    { esTitle:'Protección de 350 km de tubería con sistemas solares — Norte de Perú', enTitle:'350 km pipeline protection with solar CP systems — Northern Peru', cover:'assets/projects/proteccion-solar-tuberia-peru.webp' },
+    { esTitle:'Modelación e implementación de PC marina en tanques — Terminal portuario', enTitle:'Marine CP modeling and implementation in tanks — Port terminal', cover:'assets/projects/pc-tanques-terminal-portuario.webp' },
+    { esTitle:'Instalación y pruebas de PC en concreto reforzado — Terminal portuario, Norte de Colombia', enTitle:'CP installation and testing on reinforced concrete — Port terminal, Northern Colombia', cover:'assets/projects/pc-concreto-reforzado-terminal-portuario.webp' },
+    { esTitle:'PC para tanques de agua potable con sistemas automáticos — Occidente de Colombia', enTitle:'CP for potable water tanks with automatic systems — Western Colombia', cover:'assets/projects/pc-tanques-agua-potable-occidente.webp' },
+    { esTitle:'Rehabilitación de SPC en refinería — Norte de Perú', enTitle:'CP system rehabilitation at refinery — Northern Peru', cover:'assets/projects/rehab-spc-refineria-peru.webp' },
+    { esTitle:'Diseño e implementación de PC y alta seguridad para poliducto — Llanos Orientales, Colombia', enTitle:'CP and high-security system design and implementation for pipeline — Eastern Plains, Colombia', cover:'assets/projects/pc-alta-seguridad-poliducto-llanos.webp' },
+    { esTitle:'Perforaciones profundas para sistemas de protección catódica — Llanos Orientales, Colombia', enTitle:'Deep drilling for cathodic protection systems — Eastern Plains, Colombia', cover:'assets/projects/perforaciones-profundas-llanos.webp' },
+    { esTitle:'Ingeniería, montaje y mitigación de interferencias para gasoducto — Takoradi, Ghana', enTitle:'Engineering, construction and interference mitigation for gas pipeline — Takoradi, Ghana', cover:'assets/projects/gasoducto-takoradi-ghana.webp' },
+    { esTitle:'Sistemas generales de control de corrosión para refinería — Centro de Chile', enTitle:'General corrosion control systems for refinery — Central Chile', cover:'assets/projects/control-corrosion-refineria-chile.webp' },
   ],
   values: [
     { esName:'Confiabilidad', enName:'Reliability', esDesc:'Cuarenta y ocho años operando sin interrupciones en tres países.', enDesc:'Forty-eight years operating without interruption across three countries.' },
@@ -398,6 +398,13 @@ window.PCC_DATA = {
     { code:'ISO 14001:2015', desc:'Gestión ambiental',             no:'SG-2023009028-B' },
     { code:'ISO 45001:2018', desc:'Seguridad y salud en el trabajo', no:'SG-2023009028-F' },
     { code:'NACE International', desc:'CP-4 Cathodic Protection Specialist', no:'SG-2023009028-NK' },
+  ],
+  // Redes sociales del pie de página. Solo se muestra la que tenga dirección en `url`
+  // (así no quedan íconos que no llevan a ningún lado).
+  social: [
+    { id: 'linkedin', label: 'LinkedIn', url: '' },
+    { id: 'youtube',  label: 'YouTube',  url: '' },
+    { id: 'facebook', label: 'Facebook', url: '' },
   ],
   offices: [
     { country:'USA', flag:'🇺🇸', addr:'334 Grosvenor Loop, Davenport FL', email:'info-usa@pccintegrity.com', phone:'(+1) 281 693 6740' },

@@ -1,21 +1,28 @@
 /* ======================================================================
-   PCC Integrity — Mobile & Responsive Overrides
-   Breakpoints: nav ≤960px | tablet ≤1024px | phone ≤768px | xs ≤480px
+   PCC Integrity — Adaptación a pantallas
+   Cortes: menú ≤1180px | tablet ≤1024px | celular ≤768px | xs ≤480px
    ====================================================================== */
 
-/* ---------- Navigation ---------- */
+/* Red de seguridad: nada debe provocar scroll horizontal de la página */
+html, body { overflow-x: clip; }
+html { scroll-padding-top: 96px; }
+
+/* ---------- Navegación ---------- */
 .pcc-hamburger {
   display: none;
   background: none;
   border: none;
   cursor: pointer;
-  padding: 8px;
+  width: 44px; height: 44px;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  color: var(--fg-1);
+  margin-right: -8px;
 }
 
-@media (max-width: 960px) {
+/* Entre 961 y 1180 px los enlaces no cabían y se partían en varias líneas */
+@media (max-width: 1180px) {
   .pcc-nav-links,
   .pcc-nav-right {
     display: none !important;
@@ -23,6 +30,14 @@
   .pcc-hamburger {
     display: flex;
   }
+}
+@media (max-width: 480px) {
+  .pcc-nav { height: 72px; }
+  .pcc-brand-mark { height: 44px !important; }
+  .pcc-brand-name { font-size: 16px !important; }
+  .pcc-brand-tag  { font-size: 8px !important; letter-spacing: 0.16em !important; }
+  .pcc-brand-text { padding-left: 12px !important; }
+  .pcc-menu { padding-top: 72px; }
 }
 
 /* ---------- Footer ---------- */
@@ -38,88 +53,107 @@
   }
 }
 
-/* ---------- Home: Stat Band (4 → 2 cols) ---------- */
+/* ---------- Home: banda de cifras (4 → 2 columnas) ---------- */
 @media (max-width: 768px) {
   .pcc-stat-band {
     grid-template-columns: 1fr 1fr !important;
   }
   .pcc-stat-band > * {
     border-right: none !important;
-    padding-left: 20px !important;
-    padding-right: 20px !important;
-    padding-top: 40px !important;
-    padding-bottom: 40px !important;
+    padding: 40px 16px !important;
   }
   .pcc-stat-band > *:nth-child(odd) {
     border-right: 1px solid var(--border) !important;
   }
-  .pcc-stat-band > *:nth-last-child(-n+2) {
-    border-bottom: none !important;
+  .pcc-stat-band > *:nth-child(-n+2) {
+    border-bottom: 1px solid var(--border);
   }
 }
 
-/* ---------- 2-column grids → 1 column on mobile ---------- */
+/* ---------- Grillas ---------- */
 @media (max-width: 768px) {
   .pcc-grid-2 {
     grid-template-columns: 1fr !important;
     gap: 32px !important;
   }
+  .pcc-grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+  .pcc-grid-2-tight {
+    grid-template-columns: 1fr !important;
+  }
 }
-
-/* ---------- 4 / 5-column grids → 2 cols on tablet, 1 col on phone ---------- */
 @media (max-width: 1024px) {
-  .pcc-grid-4 {
+  .pcc-grid-4,
+  .pcc-grid-5 {
     grid-template-columns: 1fr 1fr !important;
-    gap: 4px !important;
   }
 }
 @media (max-width: 480px) {
-  .pcc-grid-4 {
+  .pcc-grid-4,
+  .pcc-grid-5 {
     grid-template-columns: 1fr !important;
   }
 }
-
-/* ---------- 3-column grids → 1 column on mobile ---------- */
+/* Grilla de clientes: 4 → 2 columnas, texto completo visible */
 @media (max-width: 768px) {
-  .pcc-grid-3 {
-    grid-template-columns: 1fr !important;
-    gap: 24px !important;
-  }
+  .pcc-wordmarks { grid-template-columns: 1fr 1fr !important; }
+  .pcc-wm-cell { padding: 20px 16px; min-height: 92px; }
 }
 
-/* ---------- Page header grids (1fr 1.6fr) → 1 column ---------- */
+/* ---------- Cabeceras de página (1fr 1.6fr) → 1 columna ---------- */
 @media (max-width: 768px) {
   .pcc-page-header {
     grid-template-columns: 1fr !important;
-    gap: 24px !important;
+    gap: 20px !important;
   }
   .pcc-page-header > *:first-child {
     min-height: auto !important;
   }
+  .pcc-page-header-wrap {
+    padding-top: 64px !important;
+    padding-bottom: 56px !important;
+  }
 }
 
-/* ---------- Industry cards (2-col) → 1 column on mobile ---------- */
+/* ---------- Tarjetas de industria ---------- */
 @media (max-width: 768px) {
   .pcc-industry-cards {
     grid-template-columns: 1fr !important;
   }
-  .pcc-industry-cards > * {
-    min-height: 280px !important;
-  }
+  .pcc-ind-card { min-height: 300px; }
+  .pcc-ind-card .ind-body { min-height: 300px !important; padding: 24px !important; }
+  .pcc-ind-card h3 { font-size: 28px !important; }
 }
 
-/* ---------- Services: active industry panel ---------- */
+/* ---------- Servicios ---------- */
 @media (max-width: 768px) {
   .pcc-service-panel {
     grid-template-columns: 1fr !important;
     min-height: auto !important;
   }
-  .pcc-service-panel > *:last-child {
-    display: none !important;
+  .pcc-service-panel > *:first-child {
+    min-height: 240px;
   }
+  .pcc-service-text { padding: 48px 16px !important; }
+}
+/* Pestañas: en pantallas angostas se deslizan horizontalmente en una sola fila */
+@media (max-width: 1024px) {
+  .pcc-tabs {
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+  .pcc-tab { padding: 18px 20px; font-size: 13.5px; }
 }
 
-/* ---------- Experience: project rows ---------- */
+@media (max-width: 1024px) { .pcc-step-arrow { display: none !important; } }
+@media (max-width: 480px)  { .pcc-tabs-bar { top: 72px; } }
+
+/* ---------- Experiencia ---------- */
 @media (max-width: 768px) {
   .pcc-project-row {
     grid-template-columns: 1fr !important;
@@ -127,17 +161,52 @@
   .pcc-project-row > *:last-child {
     display: none !important;
   }
+  .pcc-proj-card { width: 300px; }
 }
 
-/* ---------- Hero section ---------- */
+/* ---------- Contacto ---------- */
+@media (max-width: 900px) {
+  .pcc-contact-grid { grid-template-columns: 1fr !important; }
+  .pcc-contact-grid > * { padding: 56px 16px !important; border-right: none !important; }
+}
+@media (max-width: 560px) {
+  .pcc-form-row { grid-template-columns: 1fr !important; }
+}
+
+/* ---------- Portada con scroll ---------- */
+@media (max-width: 860px) {
+  .pcc-scrolly-text { padding-top: 28px; }
+  .pcc-scrolly-ch { grid-template-columns: 1fr; gap: 18px; align-items: start; }
+  .pcc-scrolly-title { font-size: clamp(29px, 8.2vw, 40px); }
+  .pcc-scrolly-lead--long, .pcc-scrolly-hint { display: none; }
+  .pcc-scrolly-side { gap: 18px; padding-bottom: 0; }
+  .pcc-scrolly-side .pcc-hero-lead { font-size: 15px; }
+  .pcc-scrolly-foot { bottom: 18px; }
+  .pcc-scrolly-steps i { width: 18px; }
+  .pcc-scrolly-read { gap: 10px; }
+  .pcc-scrolly-read > span:last-child { display: none; }
+  .pcc-scrolly-read b { font-size: 16px; }
+}
+@media (max-width: 480px) {
+  .pcc-scrolly { height: calc(100vh - 72px + 280vh); }
+  .pcc-scrolly-stage { top: 72px; height: calc(100vh - 72px); height: calc(100svh - 72px); min-height: 500px; }
+}
+
+/* ---------- Spark Gap ---------- */
+@media (max-width: 860px) {
+  .pcc-sg { padding: 72px 0; }
+  .pcc-sg-grid { grid-template-columns: 1fr; gap: 36px; }
+  .pcc-sg-visual img { height: 320px; }
+  .pcc-sg-visual::after { width: 130px; margin-left: -65px; }
+}
+
+/* ---------- Imagen de cabecera de fondo ---------- */
 @media (max-width: 768px) {
-  .pcc-hero-bg {
-    width: 100% !important;
-    opacity: 0.2;
-  }
+  /* En celular el texto ocupa todo el ancho: velo parejo para que se lea bien */
+  .pcc-cta-shade { background: linear-gradient(180deg, rgba(13,16,21,0.72) 0%, rgba(13,16,21,0.6) 100%); }
 }
 
-/* ---------- Container padding ---------- */
+/* ---------- Contenedor ---------- */
 @media (max-width: 768px) {
   .pcc-container {
     padding-left: 16px !important;
@@ -145,15 +214,17 @@
   }
 }
 
-/* ---------- General section padding ---------- */
+/* ---------- Ritmo vertical de secciones ---------- */
 @media (max-width: 768px) {
-  .pcc-section-xl { padding-top: 64px !important; padding-bottom: 64px !important; }
-}
-
-/* ---------- Reduce oversized padding in specific containers ---------- */
-@media (max-width: 768px) {
+  .pcc-sec     { padding-top: 72px !important; padding-bottom: 72px !important; }
+  .pcc-sec-top { padding-top: 72px !important; }
+  .pcc-sec-bot { padding-bottom: 72px !important; }
+  .pcc-cta-pad { padding-top: 88px !important; padding-bottom: 88px !important; }
+  .pcc-card-pad { padding: 32px 20px !important; min-height: 0 !important; }
   .pcc-brand-container {
     padding-top: 56px !important;
     padding-bottom: 56px !important;
   }
+  .pcc-brand-logo { min-height: 0 !important; }
+  .pcc-brand-logo img { width: 150px !important; }
 }
