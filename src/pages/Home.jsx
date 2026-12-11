@@ -21,7 +21,7 @@ function HomePage({ lang, onNav, setIndustry }) {
           <div>
             <Reveal kind="up-sm" className="pcc-sg-kicker">{es ? 'Nuevo producto' : 'New product'}</Reveal>
             <Reveal as="h2" className="pcc-sg-title" delay={60}>
-              {es ? 'Aísla la DC.' : 'Isolate the DC.'} <span>{es ? 'Deriva el rayo.' : 'Drain the lightning.'}</span>
+              {es ? 'Aísla la DC.' : 'Isolate the DC.'} <span>{es ? 'Deriva la descarga.' : 'Divert the discharge.'}</span>
             </Reveal>
             <Reveal as="p" className="pcc-sg-lead" delay={120}>
               {es
